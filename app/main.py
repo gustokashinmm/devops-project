@@ -1,7 +1,6 @@
 """FastAPI application factory and system endpoints."""
 
 import logging
-import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from time import monotonic
