@@ -57,5 +57,6 @@ docker-compose.override.yml
 # Отчёты нагрузочного теста ОБЯЗАНЫ быть в репозитории (порог сдачи №10).
 # Игнорируем только сырые тяжёлые выгрузки.
 loadtest/results/raw-*.json
+loadtest/results/local/
 *.json.gz
 !loadtest/results/*.log

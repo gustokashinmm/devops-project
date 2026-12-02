@@ -54,6 +54,24 @@ def test_create_order_duplicate_lines_overselling_returns_409(
     assert store.get_product(1).stock == stock_before
 
 
+def test_create_order_accepts_merged_quantity_above_single_line_limit(
+    client: TestClient, store: InMemoryStore
+) -> None:
+    product = store.add_product("Bulk item", 500, "test", 1500)
+    response = client.post(
+        "/orders",
+        json={
+            "items": [
+                {"product_id": product.id, "quantity": 750},
+                {"product_id": product.id, "quantity": 750},
+            ]
+        },
+    )
+    assert response.status_code == 201
+    assert response.json()["items"][0]["quantity"] == 1500
+    assert store.get_product(product.id).stock == 0
+
+
 def test_create_order_missing_product_returns_404(client: TestClient) -> None:
     response = client.post(
         "/orders", json={"items": [{"product_id": 999, "quantity": 1}]}
