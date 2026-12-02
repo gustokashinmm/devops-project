@@ -358,7 +358,7 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "decmbytes"
+              "value": "bytes"
               },
               {
                 "id": "decimals",

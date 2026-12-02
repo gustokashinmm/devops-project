@@ -106,6 +106,7 @@ curl -fsS http://127.0.0.1:8000/health
 
 ```bash
 docker load --input image.tar.gz
+docker compose pull prometheus grafana
 APP_IMAGE=devops-project:v1.0.0 docker compose up -d --wait --no-build --pull never
 ```
 

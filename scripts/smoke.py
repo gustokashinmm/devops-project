@@ -67,6 +67,17 @@ def smoke_api(base: str, expected_version: str | None) -> str:
     return version
 
 
+def wait_for_sample(base: str, path: str, expression: str) -> None:
+    query = "?" + urlencode({"query": expression})
+    deadline = monotonic() + 30
+    while True:
+        samples = json.loads(request(base, path + query))["data"]["result"]
+        if any(float(sample["value"][1]) > 0 for sample in samples):
+            return
+        require(monotonic() < deadline, f"No positive sample for {expression}")
+        sleep(1)
+
+
 def check_monitoring(prometheus: str, grafana: str) -> None:
     require(bool(request(prometheus, "/-/ready")), "Prometheus readiness body missing")
     require(
@@ -79,24 +90,13 @@ def check_monitoring(prometheus: str, grafana: str) -> None:
         len(dashboard["panels"]) == 6, "Expected six panels in the Grafana dashboard"
     )
 
-    query = "/api/v1/query?" + urlencode({"query": 'up{job="shop"} == 1'})
-    deadline = monotonic() + 30
-    while True:
-        result = json.loads(request(prometheus, query))["data"]["result"]
-        if result:
-            break
-        require(monotonic() < deadline, "Prometheus did not scrape the shop")
-        sleep(1)
-
-    query = "/api/v1/query?" + urlencode(
-        {"query": 'sum(shop_http_requests_total{job="shop"})'}
+    wait_for_sample(prometheus, "/api/v1/query", 'up{job="shop"} == 1')
+    wait_for_sample(
+        grafana,
+        "/api/datasources/proxy/uid/shop-prometheus/api/v1/query",
+        'sum(shop_http_requests_total{job="shop",method="POST",route="/orders",status="201"})',
     )
-    proxy = "/api/datasources/proxy/uid/shop-prometheus"
-    values = json.loads(request(grafana, proxy + query))["data"]["result"]
-    require(
-        bool(values) and float(values[0]["value"][1]) > 0, "Grafana has no traffic data"
-    )
-    print("Prometheus target is up and Grafana returns real API metrics")
+    print("Prometheus target is up and Grafana returns order creation metrics")
 
 
 def main() -> None:
