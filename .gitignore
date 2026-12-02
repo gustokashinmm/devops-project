@@ -51,11 +51,13 @@ Thumbs.db
 
 # === Docker ===
 docker-compose.override.yml
+image.tar.gz
 *.log
 
 # === k6 / load test ===
 # Отчёты нагрузочного теста ОБЯЗАНЫ быть в репозитории (порог сдачи №10).
 # Игнорируем только сырые тяжёлые выгрузки.
 loadtest/results/raw-*.json
+loadtest/results/local/
 *.json.gz
 !loadtest/results/*.log

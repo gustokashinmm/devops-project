@@ -1,0 +1,34 @@
+Проверка Docker в одноразовой Linux VM, 2 декабря 2026
+Docker Engine 28.3.3, Docker Compose 2.36.2, linux/amd64
+
+$ docker compose up -d --wait --wait-timeout 180
+app, prometheus, grafana: healthy
+
+$ bash scripts/smoke.sh --monitoring
+REST smoke passed (version sha-b8a31e8)
+Prometheus target is up and Grafana returns order creation metrics
+
+$ docker compose exec -T app id
+uid=10001(appuser) gid=10001(appuser) groups=10001(appuser)
+
+$ docker compose exec -T app python -m pip check
+No broken requirements found.
+
+$ docker image inspect devops-project:sha-b8a31e8 --format '{{.Id}} {{.Config.User}} {{json .Config.Labels}}'
+sha256:8b15d6ec9658c721293c271a36e4f553231745c81a76b044158e32c492a1ee35 appuser {"com.docker.compose.project":"devops-acceptance","com.docker.compose.service":"app","com.docker.compose.version":"2.36.2","org.opencontainers.image.revision":"b8a31e8e28207e5d5f7fdd9a1421d74599c3b4b0","org.opencontainers.image.source":"https://github.com/gustokashinmm/devops-project","org.opencontainers.image.version":"sha-b8a31e8"}
+
+$ docker save "devops-project:sha-b8a31e8" | gzip > docker-image.tar.gz
+$ docker compose down
+$ docker image rm devops-project:sha-b8a31e8
+$ docker load --input docker-image.tar.gz
+Loaded image: devops-project:sha-b8a31e8
+
+$ docker compose up -d --wait --wait-timeout 180 --no-build --pull never
+app, prometheus, grafana: healthy
+
+$ bash scripts/smoke.sh --monitoring
+REST smoke passed (version sha-b8a31e8)
+Prometheus target is up and Grafana returns order creation metrics
+
+SHA-256 архива
+e9efe5381005597df1c2108a2dcd5835cc90347e3acde2eab008ec5e61a65c56  devops-project-sha-b8a31e8.tar.gz

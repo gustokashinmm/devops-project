@@ -228,6 +228,14 @@ class InMemoryStore:
         with self._lock:
             return len(self._orders)
 
+    def order_counts(self) -> dict[OrderStatus, int]:
+        """Snapshot order counts by state under the store lock."""
+        counts = dict.fromkeys(OrderStatus, 0)
+        with self._lock:
+            for order in self._orders.values():
+                counts[order.status] += 1
+        return counts
+
     def total_stock_units(self) -> int:
         """Total units left in stock across all products."""
         with self._lock:

@@ -6,9 +6,11 @@ from contextlib import asynccontextmanager
 from time import monotonic
 
 from fastapi import APIRouter, FastAPI, Request
+from starlette.responses import Response
 
 from app.config import Settings, get_settings
 from app.deps import SettingsDep
+from app.metrics import HttpMetricsMiddleware, ShopMetrics
 from app.models import HealthResponse
 from app.routers import orders, products
 from app.seed import seed_catalog
@@ -57,8 +59,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         description="REST API for the DevOps course project: catalog and orders.",
         lifespan=lifespan,
     )
-    application.state.store = InMemoryStore()
+    store = InMemoryStore()
+    metrics = ShopMetrics(store, settings.app_version)
+    application.state.store = store
     application.state.started_at = monotonic()
+    application.add_middleware(HttpMetricsMiddleware, metrics=metrics)
+
+    @application.get("/metrics", include_in_schema=False)
+    def scrape_metrics() -> Response:
+        return metrics.scrape()
+
     # Dependencies must use this instance's settings, not the global cache.
     application.dependency_overrides[get_settings] = lambda: settings
     application.include_router(system_router)

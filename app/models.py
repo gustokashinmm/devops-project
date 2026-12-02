@@ -47,7 +47,7 @@ class OrderItem(FrozenModel):
     product_id: int = Field(gt=0)
     title: str
     price_cents: int = Field(gt=0, description="Price snapshot, kopecks")
-    quantity: int = Field(gt=0, le=1000)
+    quantity: int = Field(gt=0)
 
     @computed_field
     @property
