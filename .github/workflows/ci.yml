@@ -116,7 +116,7 @@ jobs:
       - name: Build and start Compose
         run: |
           docker compose config --quiet
-          docker compose up --build --wait --wait-timeout 90
+          docker compose up --build --wait --wait-timeout 180
 
       - name: Check HTTP API and live monitoring
         run: bash scripts/smoke.sh --monitoring

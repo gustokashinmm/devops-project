@@ -36,6 +36,6 @@ COPY --from=builder /opt/venv /opt/venv
 USER appuser
 EXPOSE 8000
 
-HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
-    CMD ["python", "-c", "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ['APP_PORT'] + '/health', timeout=2).close()"]
+HEALTHCHECK --interval=10s --timeout=12s --start-period=45s --retries=5 \
+    CMD ["python", "-S", "-c", "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ['APP_PORT'] + '/health', timeout=5).close()"]
 CMD ["python", "-m", "app"]

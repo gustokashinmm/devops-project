@@ -51,6 +51,7 @@ Thumbs.db
 
 # === Docker ===
 docker-compose.override.yml
+image.tar.gz
 *.log
 
 # === k6 / load test ===

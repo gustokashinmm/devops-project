@@ -12,6 +12,8 @@
 docker compose up -d --wait
 ```
 
+Для отдельного бинарника Compose v2 эквивалентная команда — `docker-compose up -d --wait`.
+
 Compose соберёт локальный образ `devops-project:local` и запустит API, Prometheus и Grafana. Все порты доступны через `127.0.0.1`. После правок исходного кода пересоберите образ командой `docker compose up -d --build --wait`.
 
 | Сервис | Адрес |
