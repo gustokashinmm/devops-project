@@ -1,0 +1,80 @@
+Проверка релиза v1.0.0, 2026-12-05T08:11:04Z
+
+$ git ls-remote --tags origin
+f6e14eb3f12068420e8f6da550f527096372136e	refs/tags/v1.0.0
+3d3c520b6badc5d068456aa2b726c72643271259	refs/tags/v1.0.0^{}
+
+$ docker logout ghcr.io; docker pull ghcr.io/gustokashinmm/devops-project:v1.0.0
+Removing login credentials for ghcr.io
+v1.0.0: Pulling from gustokashinmm/devops-project
+Digest: sha256:868a43cd9c4aa865070dff24f812d4e54b789d53ac82b3df53c1a2b67b92008d
+Status: Image is up to date for ghcr.io/gustokashinmm/devops-project:v1.0.0
+ghcr.io/gustokashinmm/devops-project:v1.0.0
+
+$ docker image inspect (version | revision | user)
+v1.0.0 | 3d3c520b6badc5d068456aa2b726c72643271259 | appuser
+
+$ APP_IMAGE=...:v1.0.0 docker compose up -d --wait --no-build --pull always
+ Image prom/prometheus:v3.5.4 Pulling 
+ Image grafana/grafana:12.3.3 Pulling 
+ Image ghcr.io/gustokashinmm/devops-project:v1.0.0 Pulling 
+ Image ghcr.io/gustokashinmm/devops-project:v1.0.0 Pulled 
+ Image prom/prometheus:v3.5.4 Pulled 
+ Image grafana/grafana:12.3.3 Pulled 
+ Container devops-project-app-1 Recreate 
+ Container devops-project-app-1 Recreated 
+ Container devops-project-prometheus-1 Starting 
+ Container devops-project-app-1 Starting 
+ Container devops-project-grafana-1 Starting 
+ Container devops-project-prometheus-1 Started 
+ Container devops-project-app-1 Started 
+ Container devops-project-grafana-1 Started 
+ Container devops-project-prometheus-1 Waiting 
+ Container devops-project-grafana-1 Waiting 
+ Container devops-project-app-1 Waiting 
+ Container devops-project-prometheus-1 Healthy 
+ Container devops-project-grafana-1 Healthy 
+ Container devops-project-app-1 Healthy 
+$ curl -fsS http://127.0.0.1:8000/health
+{"status":"ok","version":"v1.0.0","uptime_seconds":6.317}
+$ bash scripts/smoke.sh --monitoring
+REST smoke passed (version v1.0.0)
+Prometheus target is up and Grafana returns order creation metrics
+
+=== Откат на sha-3d3c520 ===
+ Image prom/prometheus:v3.5.4 Pulling 
+ Image grafana/grafana:12.3.3 Pulling 
+ Image ghcr.io/gustokashinmm/devops-project:sha-3d3c520 Pulling 
+ Image ghcr.io/gustokashinmm/devops-project:sha-3d3c520 Pulled 
+ Image grafana/grafana:12.3.3 Pulled 
+ Image prom/prometheus:v3.5.4 Pulled 
+ Container devops-project-prometheus-1 Running 
+ Container devops-project-grafana-1 Running 
+ Container devops-project-app-1 Recreate 
+ Container devops-project-app-1 Recreated 
+ Container devops-project-app-1 Starting 
+ Container devops-project-app-1 Started 
+ Container devops-project-grafana-1 Waiting 
+ Container devops-project-app-1 Waiting 
+ Container devops-project-prometheus-1 Waiting 
+ Container devops-project-prometheus-1 Healthy 
+ Container devops-project-grafana-1 Healthy 
+ Container devops-project-app-1 Healthy 
+{"status":"ok","version":"sha-3d3c520","uptime_seconds":6.576}
+=== Повтор той же команды (идемпотентность) ===
+ Image grafana/grafana:12.3.3 Pulling 
+ Image ghcr.io/gustokashinmm/devops-project:sha-3d3c520 Pulling 
+ Image prom/prometheus:v3.5.4 Pulling 
+ Image ghcr.io/gustokashinmm/devops-project:sha-3d3c520 Pulled 
+ Image grafana/grafana:12.3.3 Pulled 
+ Image prom/prometheus:v3.5.4 Pulled 
+ Container devops-project-prometheus-1 Running 
+ Container devops-project-grafana-1 Running 
+ Container devops-project-app-1 Running 
+ Container devops-project-prometheus-1 Waiting 
+ Container devops-project-grafana-1 Waiting 
+ Container devops-project-app-1 Waiting 
+ Container devops-project-app-1 Healthy 
+ Container devops-project-grafana-1 Healthy 
+ Container devops-project-prometheus-1 Healthy 
+{"status":"ok","version":"sha-3d3c520","uptime_seconds":20.534}
