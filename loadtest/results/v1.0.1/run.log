@@ -1,0 +1,20 @@
+Docker Engine 28.3.3 (linux/amd64), Docker Compose v2.36.2
+SOURCE_REVISION=d5204d3138d4cae3917c7467a873d7e1b79e1234
+APP_IMAGE=devops-project:v1.0.1
+Image ID: sha256:cf8a30786794fe345baea3603d7899fa8865e682514783270006985612cb8361
+
+$ docker compose up -d --build --wait --wait-timeout 240
+Container shop-v101-prometheus-1  Healthy
+Container shop-v101-app-1  Healthy
+Container shop-v101-grafana-1  Healthy
+
+$ bash scripts/smoke.sh --monitoring
+REST smoke passed (version v1.0.1)
+Prometheus target is up and Grafana returns order creation metrics
+
+$ docker compose run --rm k6 version
+k6 v2.3.0 (commit/e088784614, go1.27.1, linux/amd64)
+
+$ docker compose run --rm -e K6_EXPECTED_VERSION=v1.0.1 -e K6_PACE_MS=1500 k6
+Start UTC 2026-12-09T17:52:25.592Z | API v1.0.1
+End UTC 2026-12-09T17:53:26.576Z
