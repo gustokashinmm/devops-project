@@ -9,7 +9,10 @@ const base = 'http://127.0.0.1:' + port;
 const output = __ENV.RESULT_DIR || 'loadtest/results/local';
 const expectedVersion = __ENV.K6_EXPECTED_VERSION;
 const orderBody = JSON.stringify({ items: [{ product_id: 1, quantity: 1 }] });
-const paceSeconds = 0.2;
+const paceMs = Number(__ENV.K6_PACE_MS || 200);
+if (!Number.isInteger(paceMs) || paceMs < 200 || paceMs > 5000) {
+  throw new Error('K6_PACE_MS must be an integer from 200 to 5000');
+}
 
 export const options = {
   scenarios: {
@@ -76,7 +79,7 @@ export default function () {
       });
     }
   }
-  sleep(paceSeconds);
+  sleep(paceMs / 1000);
 }
 
 export function handleSummary(data) {
@@ -100,6 +103,7 @@ export function handleSummary(data) {
     '- Конец (UTC) `' + finished.toISOString() + '`',
     '- Цель `' + base + '`',
     '- Стадии: 10 с до 10 VU, 1 с до 20 VU, 39 с при 20 VU, 10 с до 0 VU.',
+    '- Пауза между итерациями: ' + paceMs + ' мс.',
     '- Микс: 70% каталог, 15% карточка, 15% создание заказа с отменой.',
     '',
     '| Метрика | Значение | Порог |',
@@ -117,7 +121,7 @@ export function handleSummary(data) {
     passed ? 'Все пороги выполнены.' : 'Есть невыполненные пороги.',
     '',
   ].join('\n');
-  const report = { startedUtc: started.toISOString(), finishedUtc: finished.toISOString(), target: base, expectedVersion, data };
+  const report = { startedUtc: started.toISOString(), finishedUtc: finished.toISOString(), target: base, expectedVersion, paceMs, data };
   console.log('End UTC ' + finished.toISOString());
   return {
     stdout: summary,

@@ -33,8 +33,8 @@ flowchart LR
 | D9 | [Цель Prometheus](../monitoring/prometheus/prometheus.yml), [автоподключение источника](../monitoring/grafana/provisioning/datasources/prometheus.yml), [дашборд](../monitoring/grafana/dashboards/shop.json). |
 | D10 | [CI и публикация GHCR](../.github/workflows/ci.yml), [схема версий и откат](../README.md#ci-и-версии-образа). |
 | D11 | [Smoke-скрипт](../scripts/smoke.py) проверяет каталог, создание, оплату и отмену заказа, сбои валидации и цепочку метрик. |
-| D12 | [Сценарий k6](../loadtest/k6/scenario.js), [отчёт прогона](../loadtest/results/summary.md), [дашборд за то же окно](screenshots/grafana-k6.png). |
-| D13 | [README](../README.md) и [REPORT](../REPORT.md) с командами, ссылками и результатами. |
+| D12 | [Сценарий k6](../loadtest/k6/scenario.js), [контейнерный прогон v1.0.1](../loadtest/results/v1.0.1/summary.md), [дашборд за то же окно](screenshots/grafana-k6-v1.0.1.png). |
+| D13 | [README](../README.md), [REPORT](../REPORT.md) и [сценарий защиты](demo.md). |
 
 ## Эксплуатация
 
