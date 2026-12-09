@@ -6,7 +6,8 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error('APP_PORT must be an integer from 1 to 65535');
 }
 const base = 'http://127.0.0.1:' + port;
-const output = __ENV.RESULT_DIR || 'loadtest/results';
+const output = __ENV.RESULT_DIR || 'loadtest/results/local';
+const expectedVersion = __ENV.K6_EXPECTED_VERSION;
 const orderBody = JSON.stringify({ items: [{ product_id: 1, quantity: 1 }] });
 const paceSeconds = 0.2;
 
@@ -27,6 +28,7 @@ export const options = {
   maxRedirects: 0,
   summaryTrendStats: ['avg', 'med', 'p(95)', 'max'],
   thresholds: {
+    'http_reqs{scenario:shop}': ['count>0'],
     'http_req_failed{scenario:shop}': ['rate<0.01'],
     'http_req_duration{scenario:shop}': ['p(95)<300'],
     'checks{scenario:shop}': ['rate>0.99'],
@@ -39,7 +41,11 @@ export function setup() {
   if (health.status !== 200 || product.status !== 200 || product.json('stock') < 20) {
     throw new Error('Start the local API with at least 20 units of product #1');
   }
-  console.log('Start UTC ' + new Date().toISOString() + ' | API ' + health.json('version'));
+  const version = health.json('version');
+  if (expectedVersion && version !== expectedVersion) {
+    throw new Error('Expected API ' + expectedVersion + ', received ' + version);
+  }
+  console.log('Start UTC ' + new Date().toISOString() + ' | API ' + version);
 }
 
 export default function () {
@@ -80,10 +86,8 @@ export function handleSummary(data) {
   const durations = data.metrics['http_req_duration{scenario:shop}']?.values || {};
   const failed = data.metrics['http_req_failed{scenario:shop}']?.values;
   const checks = data.metrics['checks{scenario:shop}']?.values;
-  const requests = data.metrics.http_reqs?.values.count ?? 0;
-  const scenarioRequests = Math.max(0, requests - 2);
-  const passed = Object.keys(options.thresholds).length > 0
-    && Object.keys(options.thresholds).every((metric) => {
+  const scenarioRequests = data.metrics['http_reqs{scenario:shop}']?.values.count ?? 0;
+  const passed = Object.keys(options.thresholds).every((metric) => {
       const results = data.metrics[metric]?.thresholds;
       return results && Object.values(results).every((result) => result.ok);
     });
@@ -101,7 +105,7 @@ export function handleSummary(data) {
     '| Метрика | Значение | Порог |',
     '| --- | ---: | ---: |',
     '| Длительность | ' + fixed(elapsed / 1000) + ' с | 60 с + завершение итераций |',
-    '| HTTP-запросы сценария | ' + scenarioRequests + ' | — |',
+    '| HTTP-запросы сценария | ' + scenarioRequests + ' | > 0 |',
     '| Средняя интенсивность | ' + fixed(scenarioRequests / (elapsed / 1000)) + ' запросов/с | — |',
     '| Среднее время ответа | ' + fixed(durations.avg) + ' мс | — |',
     '| p50 | ' + fixed(durations.med) + ' мс | — |',
@@ -113,7 +117,7 @@ export function handleSummary(data) {
     passed ? 'Все пороги выполнены.' : 'Есть невыполненные пороги.',
     '',
   ].join('\n');
-  const report = { startedUtc: started.toISOString(), finishedUtc: finished.toISOString(), data };
+  const report = { startedUtc: started.toISOString(), finishedUtc: finished.toISOString(), target: base, expectedVersion, data };
   console.log('End UTC ' + finished.toISOString());
   return {
     stdout: summary,

@@ -102,6 +102,11 @@ jobs:
               echo "Release tag must use vMAJOR.MINOR.PATCH" >&2
               exit 1
             fi
+            package_version=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+            if [[ "$GITHUB_REF_NAME" != "v$package_version" ]]; then
+              echo "Release tag must match the package version ($package_version)" >&2
+              exit 1
+            fi
             version="$GITHUB_REF_NAME"
           fi
           echo "tag=$version" >> "$GITHUB_OUTPUT"

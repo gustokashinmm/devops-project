@@ -64,6 +64,26 @@ services:
       retries: 12
     mem_limit: 512m
 
+  k6:
+    profiles: [load]
+    image: grafana/k6:2.3.0
+    network_mode: service:app
+    depends_on:
+      app:
+        condition: service_healthy
+    user: "${K6_USER:-0:0}"
+    read_only: true
+    cap_drop: [ALL]
+    environment:
+      APP_PORT: "8000"
+      RESULT_DIR: /results
+      K6_NO_USAGE_REPORT: "true"
+    volumes:
+      - ./loadtest/k6:/scripts:ro
+      - ./loadtest/results/local:/results
+    command: ["run", "--quiet", "--no-color", "--log-format", "raw", "/scripts/scenario.js"]
+    mem_limit: 256m
+
 volumes:
   prometheus_data:
   grafana_data:

@@ -62,9 +62,9 @@ smoke: ## Verify deployed API, Prometheus and Grafana
 	bash scripts/smoke.sh --monitoring --base-url "http://127.0.0.1:$(APP_PORT)" \
 		--prometheus-url "http://127.0.0.1:$(PROMETHEUS_PORT)" --grafana-url "http://127.0.0.1:$(GRAFANA_PORT)"
 
-load: ## Run the bounded 60-second k6 scenario against localhost
+load: ## Run k6 in Compose against the running API container
 	mkdir -p loadtest/results/local
-	APP_PORT="$(APP_PORT)" RESULT_DIR=loadtest/results/local k6 run loadtest/k6/scenario.js
+	K6_USER="$$(id -u):$$(id -g)" docker compose run --rm k6
 
 clean: ## Remove caches and local reports
 	rm -rf .pytest_cache .ruff_cache htmlcov .coverage coverage.xml junit.xml

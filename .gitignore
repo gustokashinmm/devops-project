@@ -61,3 +61,4 @@ loadtest/results/raw-*.json
 loadtest/results/local/
 *.json.gz
 !loadtest/results/*.log
+!loadtest/results/v1.0.1/run.log
