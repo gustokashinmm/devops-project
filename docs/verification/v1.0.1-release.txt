@@ -1,0 +1,23 @@
+Проверка релиза v1.0.1, 10 декабря 2026 года
+Linux x86-64, Docker Engine 28.3.3, Docker Compose 2.36.2
+CI: https://github.com/gustokashinmm/devops-project/actions/runs/48367879196
+
+Команды выполнены с пустым каталогом DOCKER_CONFIG.
+$ docker pull ghcr.io/gustokashinmm/devops-project:v1.0.1
+$ docker image inspect ghcr.io/gustokashinmm/devops-project:v1.0.1
+$ docker compose up -d --wait --wait-timeout 180 --no-build --pull never
+$ bash scripts/smoke.sh --monitoring
+$ GET http://127.0.0.1:8000/health
+
+Извлечённые строки вывода:
+Digest: sha256:1e4b06ee5490e2062d70630341d35ad611e14d1dfe5d2cd4395937cbeddd71f4
+Status: Downloaded newer image for ghcr.io/gustokashinmm/devops-project:v1.0.1
+GHCR image: ghcr.io/gustokashinmm/devops-project@sha256:1e4b06ee5490e2062d70630341d35ad611e14d1dfe5d2cd4395937cbeddd71f4
+OCI revision: ce958edac11326926c3747189fcd906a2f3a8276
+OCI version: v1.0.1
+Container shop-v101-prometheus-1  Healthy
+Container shop-v101-grafana-1  Healthy
+Container shop-v101-app-1  Healthy
+REST smoke passed (version v1.0.1)
+Prometheus target is up and Grafana returns order creation metrics
+{"status":"ok","version":"v1.0.1","uptime_seconds":16.194}

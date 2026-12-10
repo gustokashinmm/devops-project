@@ -4,6 +4,18 @@
 
 [Отчёт и доказательства выполнения ТЗ](REPORT.md) · [Состояние проекта](docs/project-state.md) · [Сценарий защиты](docs/demo.md)
 
+## Как посмотреть исходники
+
+На [вкладке Code](https://github.com/gustokashinmm/devops-project/tree/main) видна актуальная ветка `main`. Для просмотра файлов конкретного выпуска выберите тег `v1.0.1` в переключателе веток.
+
+```bash
+git clone https://github.com/gustokashinmm/devops-project.git
+cd devops-project
+git ls-files
+```
+
+Начните с `app/main.py` и `app/routers/` для API. В `app/store.py` хранится логика склада и заказов, в `docker-compose.yml` описан запуск, в `.github/workflows/ci.yml` — проверки и публикация, в `monitoring/` — настройки сбора и отображения метрик.
+
 ## Запуск через Docker Compose
 
 Нужны Docker Engine или Docker Desktop в режиме Linux-контейнеров и Docker Compose v2.
@@ -141,7 +153,7 @@ docker compose up -d --wait --wait-timeout 180
 docker compose run --rm k6
 ```
 
-Сценарий работает 60 секунд с максимумом 20 виртуальных пользователей и паузой 200 мс между итерациями. k6 пытается отменить каждый созданный им заказ. Оплата проверяется в smoke. Отчёт и JSON локального повтора сохраняются в `loadtest/results/local/`. Пороги — p95 < 300 мс, ошибки < 1%, успешные проверки > 99%. На медленном стенде увеличьте паузу с помощью `docker compose run --rm -e K6_PACE_MS=1500 k6` и укажите её при сравнении результатов. Стандартный прогон также запускается в CI для релизного тега и сохраняется как артефакт `load-test-<версия>`. [Контейнерный прогон v1.0.1](loadtest/results/v1.0.1/summary.md) · [Дашборд](docs/screenshots/grafana-k6-v1.0.1.png)
+Сценарий работает 60 секунд с максимумом 20 виртуальных пользователей и паузой 200 мс между итерациями. k6 пытается отменить каждый созданный им заказ. Оплата проверяется в smoke. Отчёт и JSON локального повтора сохраняются в `loadtest/results/local/`. Пороги — p95 < 300 мс, ошибки < 1%, успешные проверки > 99%. На медленном стенде увеличьте паузу с помощью `docker compose run --rm -e K6_PACE_MS=1500 k6` и укажите её при сравнении результатов. Стандартный прогон CI для релизного тега сохраняется как артефакт `load-test-<версия>`. [Результаты CI](loadtest/results/v1.0.1/ci-200ms.md) · [Повтор на Linux VM](loadtest/results/v1.0.1/summary.md) · [Дашборд повтора](docs/screenshots/grafana-k6-v1.0.1.png)
 
 ## Если запуск не удался
 
